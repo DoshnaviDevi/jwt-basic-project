@@ -1,0 +1,10 @@
+class customAPIError extends Error{
+ constructor (message ,statusCode){
+     super(message)
+     this.statuscode = statusCode
+ }
+}
+const  createCustomError = (msg,statusCode) =>{
+    return new CustomAPIError(msg,statusCode)
+}
+module.exports = {createCustomError,customAPIError}
