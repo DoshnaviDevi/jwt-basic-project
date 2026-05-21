@@ -37,31 +37,33 @@ const dns = require('node:dns');
 dns.setServers(['8.8.8.8','8.8.4.4']);
 require('dotenv').config()
 //async errors
+require('express-async-errors')
 const express = require('express')
 const app = express()
 const connectDB = require('./db/connect')
-const productsRouter = require('./routes/products')
+const mainRouter = require('./routes/main')
 const notFoundMiddleware  = require('./middleware/not-found')
 const errorMiddleware = require('./middleware/error')
 
 //middleware
-app.use(errorMiddleware)
+app.use(express.static('./public'))
 app.use(express.json())
 //routes
-app.get('/',(req,res)=>{
-    res.send('<h1>Store Api</h1><a href="/api/v1/products">products route</a>')
-})
-app.use('/api/v1/products',productsRouter)
+app.use('/api/v1',mainRouter)
+
 //product route
 app.use(notFoundMiddleware)
 app.use(errorMiddleware)
 
 const port = process.env.PORT || 3000
+//const start:()=>Promise<void>
 const start = async ()=>{
     try{
         //connectDB
         await connectDB(process.env.MONGO_URI)
-        app.listen(port,console.log(`server is listening port ${port}....`))
+        app.listen(port,
+            console.log(`server is listening port ${port}....`))
+        
     }catch(error){
         console.log(error)
     }
